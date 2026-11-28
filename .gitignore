@@ -1,0 +1,20 @@
+# --- Content: NEVER commit (Unacademy-authored material; see README "Content & copyright") ---
+source_pdfs/
+site/data/
+site/img/
+dist/
+pipeline/work/
+pipeline/reports/human_review.json
+*.pdf
+*.txt.extract
+
+# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
