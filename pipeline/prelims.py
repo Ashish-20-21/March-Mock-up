@@ -18,13 +18,13 @@ from pdftext import Line, crop, merge_same_row, page_images, page_lines
 TITLE_MIN_SIZE = 14.0                     # chapter/topic title banners (24-40pt) are not content
 COL_MARGIN = {0: 40.0, 1: 296.0}
 
-Q_START = re.compile(r"^\s*(\d{1,4})\.\s*(?=\S|$)")   # number may stand alone (stem on next line / figure)
+Q_START = re.compile(r"^\s*(\d{1,4})\s{0,3}\.\s*(?=\S|$)")   # GS p.347 prints '62  .'   # number may stand alone (stem on next line / figure)
 # '(CSAT-2023)' and the book's variants '(CSAT2016)', '(CSATV-2015)', '(C5AT-2020)', '(CSE-2018)'; GS uses a bare '(2025)'
 YEAR_TAG = re.compile(r"\(\s*(?:C[S5]AT\w?|CSE)\s*[-–]?\s*((?:19|20)\d{2})\s*\)|\(\s*((?:19|20)\d{2})\s*\)\s*$")
 YEAR_TAG_OPEN = re.compile(r"\(\s*C[S5]AT\w?\s*[-–]?\s*$")     # tag broken across lines: '(CSAT-' + '2014)'
 YEAR_TAG_CLOSE = re.compile(r"^\s*((?:19|20)\d{2})\s*\)")
 OPT_START = re.compile(r"^\s*\(([a-d])\)")
-OPT_SPLIT = re.compile(r"(?:^|\t)\s*\(([a-d])\)\s*")   # a label only at line start or after a layout TAB; "(a), (b) and (c) given above" stays text
+OPT_SPLIT = re.compile(r"(?:^|[\t`])\s*\(([a-d])\)\s*")   # GS once uses a backtick as the separator   # a label only at line start or after a layout TAB; "(a), (b) and (c) given above" stays text
 DIRECTIONS = re.compile(r"^\s*(Directions?\s*(for|:)|For the (next|following)\b)")   # case-sensitive: passage text can start with "direction"
 PASSAGE_LABEL = re.compile(r"^\s*Passage\s*[-–—]?\s*(\d+|[IVX]+)?\s*:?\s*$", re.I)
 NUM_WORDS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8}
@@ -180,7 +180,12 @@ def parse_questions(doc, pages: range, figs: FigureSaver, fig_prefix: str):
             text = re.sub(r"</?b>", "", text)
             ln = Line(**{**ln.__dict__, "text": text})
         qm = Q_START.match(text)
-        if qm and at_margin and ln.bold:
+        # An indented start still counts when it is the next number and the current question is complete
+        # (GS p.18: 'Q3.' printed at x=314 instead of the column margin).
+        # GS p.217 prints 'Q4.' at the margin but not bold.
+        next_after_complete = (qm and (ln.bold or at_margin) and cur is not None and len(cur["options"]) == 4
+                               and int(qm.group(1)) == cur["local_no"] + 1)
+        if qm and ((at_margin and ln.bold) or next_after_complete):
             finish_q()
             in_dirs = False
             if psg is not None:
@@ -222,7 +227,7 @@ def parse_questions(doc, pages: range, figs: FigureSaver, fig_prefix: str):
             if not text.strip():
                 continue
             ln = Line(**{**ln.__dict__, "text": text})
-        ym = YEAR_TAG.search(clean(text))
+        ym = YEAR_TAG.search(clean(text)) if cur["year"] is None else None   # first tag wins: '(2000)' inside a statement is text
         if ym:
             cur["year"] = int(ym.group(1) or ym.group(2))
             text = YEAR_TAG.sub("", clean(text), count=1)
@@ -288,7 +293,11 @@ def parse_explanations(doc, pages: range, figs: FigureSaver, fig_prefix: str) ->
         ln: Line = it
         text = ln.text
         start_no, rest = None, None
-        if (m := E_START.match(text)) and ln.bold:
+        text_nb = re.sub(r"</?b>", "", text)      # GS prints some entries as '<b>23</b>.  <b>Answer: (b)</b>'
+        if (m := E_START.match(text_nb)) and (ln.bold or text.lstrip().startswith("<b>")):
+            text = text_nb
+            start_no, rest = int(m.group(1)), text[m.end():]
+        elif (m := E_START.match(text)) and ln.bold:
             start_no, rest = int(m.group(1)), text[m.end():]
         elif (m := E_START_SWAPPED.match(text)) and ln.bold:
             start_no, rest = int(m.group(2)), m.group(1)

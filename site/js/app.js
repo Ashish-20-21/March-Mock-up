@@ -78,7 +78,7 @@ async function homeView(el) {
     const ex = await data.exam(e);
     const s = progress.summary(ex.questions.filter((q) => q._scorable).map((q) => q.id));
     return `<a class="card exam" href="#/exam/${e}"><h3>${EXAM_NAMES[e]}</h3>
-      <p>${ex.questions.length} questions · ${ex.topics.length} topics</p>
+      <p>${ex.questions.length} questions · ${ex.topics.length} ${ex.topics.some((t) => t.chapters?.length) ? 'subjects' : 'topics'}</p>
       <div class="meter" role="img" aria-label="${pct(s.attempted, s.total)}% attempted"><i style="width:${pct(s.attempted, s.total)}%"></i></div>
       <p class="small muted">${s.attempted} attempted · ${s.attempted ? pct(s.right, s.attempted) + '% accuracy' : 'not started'}</p></a>`;
   };
@@ -190,8 +190,16 @@ async function examView(el, p) {
       <a class="btn" href="#/practice?exam=${e}&set=bm">Bookmarks</a>
     </div>
     <div class="tabs" role="tablist"><button class="tab" role="tab" data-v="topics" aria-selected="true">By topic</button><button class="tab" role="tab" data-v="years" aria-selected="false">By year</button></div>
-    <div class="tlist" data-pane="topics">${ex.topics.map((t) =>
-      row(`#/practice?exam=${e}&topic=${t.slug}`, t.name, (q) => q.topic === t.slug, ex.questions.filter((q) => q.topic === t.slug).length)).join('')}</div>
+    <div class="tlist" data-pane="topics">${ex.topics.map((t) => {
+      const n = ex.questions.filter((q) => q.topic === t.slug).length;
+      if (!t.chapters?.length) return row(`#/practice?exam=${e}&topic=${t.slug}`, t.name, (q) => q.topic === t.slug, n);
+      // GS: a subject opens to its chapters
+      return `<details class="tgroup"${p.open === t.slug ? ' open' : ''}><summary>${row('', t.name, (q) => q.topic === t.slug, n).replace(/^<a class="trow" href="">|<\/a>$/g, '')}</summary>
+        ${row(`#/practice?exam=${e}&topic=${t.slug}`, `All ${t.name} questions`, (q) => q.topic === t.slug, n).replace('class="trow"', 'class="trow sub all"')}
+        ${t.chapters.map((c) => row(`#/practice?exam=${e}&topic=${t.slug}&chapter=${c.no}`, `${c.no}. ${c.name}`,
+          (q) => q.topic === t.slug && q.chapter === c.no, ex.questions.filter((q) => q.topic === t.slug && q.chapter === c.no).length)
+          .replace('class="trow"', 'class="trow sub"')).join('')}</details>`;
+    }).join('')}</div>
     <div class="tlist" data-pane="years" hidden>${years.map((y) =>
       row(`#/practice?exam=${e}&year=${y}`, String(y), (q) => q.year === y, ex.questions.filter((q) => q.year === y).length)).join('')}</div>`;
   el.addEventListener('click', (ev) => {

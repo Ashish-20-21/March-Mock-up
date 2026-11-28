@@ -2,7 +2,7 @@
 // The study data itself lives in IndexedDB (imported bundle), so it needs no caching here.
 // When you change any file below, bump VERSION so phones pick up the new code.
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `upsc-shell-${VERSION}`;
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',

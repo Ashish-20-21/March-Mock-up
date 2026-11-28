@@ -75,5 +75,15 @@
    "reason": "key_conflicts_with_explanation",
    "note": "book's answer line says (c) but its own worked solution concludes (b); check the official UPSC 2017 key"
   }
+ },
+ "gs1": {
+  "gs1-polity-c08-006": {
+   "reason": "explanation_belongs_to_other_question",
+   "note": "p.208: printed solution discusses a different question (World Toilet Organization); key (d) matches the statements"
+  },
+  "gs1-economy-c09-002": {
+   "reason": "explanation_belongs_to_other_question",
+   "note": "p.262: printed solution discusses capital expenditure, not household savings / internal debt; key (c) matches the statements"
+  }
  }
 }

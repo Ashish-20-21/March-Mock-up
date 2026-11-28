@@ -58,6 +58,11 @@ async function buildPracticeSet(p) {
   let qs = Object.values(exams).flatMap((ex) => ex.questions);
   const parts = [];
   if (p.topic) { qs = qs.filter((q) => q.topic === p.topic); parts.push(exams[p.exam]?.topicName[p.topic] || p.topic); }
+  if (p.chapter) {
+    qs = qs.filter((q) => q.chapter === +p.chapter);
+    const ch = exams[p.exam]?.topics.find((t) => t.slug === p.topic)?.chapters.find((c) => c.no === +p.chapter);
+    parts.splice(parts.length - 1, 1, ch ? ch.name : `Chapter ${p.chapter}`);
+  }
   if (p.year) { qs = qs.filter((q) => q.year === +p.year); parts.push(`Year ${p.year}`); }
   const st = (q) => progress.status(q.id);
   const sets = {
@@ -210,7 +215,8 @@ export async function testSetupView(el, p) {
   function candidates() {
     const topics = $$('input[name="topic"]:checked', f).map((i) => i.value);
     const y0 = +f.y0.value, y1 = +f.y1.value;
-    return poolExams().flatMap((e) => exams[e].questions).filter((q) => q._scorable &&
+    // duplicate_of: the book prints some questions in two chapters; a test uses only the first copy (no repeats)
+    return poolExams().flatMap((e) => exams[e].questions).filter((q) => q._scorable && !q.duplicate_of &&
       (!topics.length || topics.includes(`${q.exam}:${q.topic}`)) &&
       (!q.year || (q.year >= Math.min(y0, y1) && q.year <= Math.max(y0, y1))) &&
       (!f.mistakes.checked || progress.status(q.id) === 'wrong'));

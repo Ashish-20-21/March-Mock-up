@@ -61,6 +61,7 @@ Year tags are counted straight from the page text, independently of the parser. 
 | `option_label_duplicated_in_source` | 4 | comprehension-107, logical-164, numeracy-060, numeracy-061 |
 | `explanation_may_be_truncated` | 3 | comprehension-205, comprehension-331, di-005 |
 | `option_count` | 2 | comprehension-245, arithmetic-029 |
+| `key_conflicts_with_explanation` | 1 | logical-115 |
 | `stem_exponent_lost_in_source` | 1 | numeracy-001 |
 
 ## 3. Answer-key verification
@@ -140,4 +141,5 @@ Occurrences of watermark text in csat.json: **0**
 - `explanation_names_other_option`: 3
 - `option_count`: 2
 - `explanation_ends_on_other_option_value`: 2
+- `key_conflicts_with_explanation`: 1
 - `stem_exponent_lost_in_source`: 1

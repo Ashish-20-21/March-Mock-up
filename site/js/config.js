@@ -42,6 +42,7 @@ export const REASON_TEXT = {
   human_marked_wrong: 'Marked as possibly wrong during review. It is left out of tests.',
   option_label_duplicated_in_source: 'The book prints one option label twice here. Check the original.',
   stem_exponent_lost_in_source: 'The book’s question text lost its exponents; the solution shows them.',
+  explanation_belongs_to_other_question: 'The book prints the explanation of a different question here. The answer key itself is correct.',
   explanation_may_be_truncated: 'The printed solution may be cut off.',
   options_in_figure: 'The four options are drawn in the figure.',
   option_count: 'Some options could not be read cleanly. Check the original.',

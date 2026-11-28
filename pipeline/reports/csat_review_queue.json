@@ -114,7 +114,8 @@
   "options_in_figure"
  ],
  "csat-logical-115": [
-  "explanation_names_other_option"
+  "explanation_names_other_option",
+  "key_conflicts_with_explanation"
  ],
  "csat-logical-145": [
   "options_in_figure"

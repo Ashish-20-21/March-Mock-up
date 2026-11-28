@@ -114,6 +114,15 @@ a.card:hover { border-color: var(--accent); }
 .trow { display: flex; align-items: center; gap: .75rem; padding: .8rem 1rem; color: inherit; text-decoration: none; border-bottom: 1px solid var(--line); }
 .trow:last-child { border-bottom: 0; }
 .trow:hover { background: var(--surface-2); }
+.tgroup { border-bottom: 1px solid var(--line); }
+.tgroup:last-child { border-bottom: 0; }
+.tgroup > summary { display: flex; align-items: center; gap: .75rem; padding: .8rem 1rem; cursor: pointer; list-style: none; }
+.tgroup > summary::-webkit-details-marker { display: none; }
+.tgroup > summary::before { content: "▸"; color: var(--muted); }
+.tgroup[open] > summary::before { content: "▾"; }
+.tgroup[open] > summary { background: var(--surface-2); }
+.trow.sub { padding-left: 2.2rem; font-size: .95rem; }
+.trow.sub.all { font-weight: 600; }
 .tabs { display: flex; gap: .25rem; margin: 1rem 0 .5rem; flex-wrap: wrap; }
 .tab { border: 1px solid var(--line); background: var(--surface); color: var(--text); padding: .4rem .9rem; border-radius: 999px; font: inherit; cursor: pointer; }
 .tab[aria-selected="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }

@@ -44,6 +44,8 @@ python pipeline/check_sources.py
 | `python pipeline/make_sample.py` | builds the hand-checked sample bundle in `samples/` (format: `schema.md`) |
 | `python pipeline/export_preference.py` | writes the 21 CSAT Decision-Making preference questions (no single official key, kept off the website) to `dist/CSAT_Decision_Making_preference_questions.md` |
 
+| `python pipeline/ocr_answer_lines.py gs1` | GS second reader: OCRs each answer line from the page image (whole-page OCR mis-pairs numbers on the GS layout) |
+| `python pipeline/validate_gs1.py` | writes `pipeline/reports/gs1_validation_report.md` + `gs1_review_queue.json` (counts, structure, statement-verdict check, duplicate-key check, OCR, distribution) |
 | `python pipeline/review_server.py` | **dev-only review page** at http://127.0.0.1:8765/: each question beside its PDF pages, Correct / Wrong / Skip saved to `pipeline/reports/human_review.json` (flagged-only, 30-per-year sample, or all). Re-run `build.py` afterwards to apply the verdicts. Never deployed. |
 
 ## Using the site

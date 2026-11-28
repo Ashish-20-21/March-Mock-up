@@ -1,0 +1,71 @@
+{
+ "gs1-ancient-c05-001": [
+  "explanation_statements_imply_other_option"
+ ],
+ "gs1-current-c03-002": [
+  "year_missing"
+ ],
+ "gs1-current-c04-001": [
+  "explanation_names_other_option"
+ ],
+ "gs1-economy-c09-002": [
+  "explanation_belongs_to_other_question",
+  "explanation_fits_neighbour_better"
+ ],
+ "gs1-economy-c09-005": [
+  "dropped_by_upsc"
+ ],
+ "gs1-economy-c21-001": [
+  "year_missing"
+ ],
+ "gs1-economy-c22-002": [
+  "dropped_by_upsc"
+ ],
+ "gs1-environment-c03-002": [
+  "year_missing"
+ ],
+ "gs1-environment-c03-003": [
+  "year_missing"
+ ],
+ "gs1-environment-c03-004": [
+  "year_missing"
+ ],
+ "gs1-environment-c06-003": [
+  "dropped_by_upsc"
+ ],
+ "gs1-environment-c07-008": [
+  "year_missing"
+ ],
+ "gs1-environment-c08-014": [
+  "no_answer_letter",
+  "no_explanation_entry"
+ ],
+ "gs1-ir-c03-001": [
+  "no_answer_letter"
+ ],
+ "gs1-modern-c01-002": [
+  "dropped_by_upsc"
+ ],
+ "gs1-modern-c06-012": [
+  "dropped_by_upsc"
+ ],
+ "gs1-polity-c03-013": [
+  "year_missing"
+ ],
+ "gs1-polity-c03-014": [
+  "year_missing"
+ ],
+ "gs1-polity-c03-016": [
+  "option_label_duplicated_in_source"
+ ],
+ "gs1-polity-c05-002": [
+  "no_answer_letter"
+ ],
+ "gs1-polity-c08-006": [
+  "explanation_belongs_to_other_question",
+  "explanation_statements_imply_other_option"
+ ],
+ "gs1-scitech-c02-008": [
+  "year_missing"
+ ]
+}
