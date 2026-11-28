@@ -38,6 +38,9 @@ python pipeline/check_sources.py
 | command | what it does |
 |---|---|
 | `python pipeline/check_sources.py` | confirms the three PDFs open with the expected page counts |
+| `python pipeline/build.py` | **full data build**: every available book → `site/data/` + `dist/data-bundle.zip` (add `--inline-images` for self-contained JSON) |
+| `python pipeline/ocr_answers.py csat 87 124` | independent OCR reading of answer letters from page images (run over all explanation pages before validating) |
+| `python pipeline/validate_csat.py` | writes `pipeline/reports/csat_validation_report.md` + `csat_review_queue.json` |
 | `python pipeline/make_sample.py` | builds the hand-checked sample bundle in `samples/` (format: `schema.md`) |
 | `python pipeline/export_preference.py` | writes the 21 CSAT Decision-Making preference questions (no single official key, kept off the website) to `dist/CSAT_Decision_Making_preference_questions.md` |
 

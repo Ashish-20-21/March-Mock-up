@@ -1,0 +1,75 @@
+{
+ "_about": "Source defects confirmed by eye on the rendered PDF page. IDs and reason codes only (no book text). Applied by the build as review flags; never used to change content.",
+ "csat": {
+  "csat-numeracy-001": {
+   "reason": "stem_exponent_lost_in_source",
+   "note": "p.221: exponents not printed in the stem (they are printed in the explanation)"
+  },
+  "csat-numeracy-011": {
+   "reason": "options_missing_in_source",
+   "note": "p.221: data-sufficiency item printed without (a)-(d) options"
+  },
+  "csat-di-005": {
+   "reason": "explanation_may_be_truncated",
+   "note": "p.323: printed solution stops mid-sentence before the final ratio"
+  },
+  "csat-comprehension-371": {
+   "reason": "passage_missing_in_source",
+   "note": "p.73: Q371-377 follow standalone Q370; their passage(s) are not printed"
+  },
+  "csat-comprehension-372": {
+   "reason": "passage_missing_in_source"
+  },
+  "csat-comprehension-373": {
+   "reason": "passage_missing_in_source"
+  },
+  "csat-comprehension-374": {
+   "reason": "passage_missing_in_source"
+  },
+  "csat-comprehension-375": {
+   "reason": "passage_missing_in_source"
+  },
+  "csat-comprehension-376": {
+   "reason": "passage_missing_in_source"
+  },
+  "csat-comprehension-377": {
+   "reason": "passage_missing_in_source"
+  },
+  "csat-comprehension-405": {
+   "reason": "passage_missing_in_source",
+   "note": "pp.77-78: Q405-409 come after the 15-item group Q390-404 ends; their passage is not printed"
+  },
+  "csat-comprehension-406": {
+   "reason": "passage_missing_in_source"
+  },
+  "csat-comprehension-407": {
+   "reason": "passage_missing_in_source"
+  },
+  "csat-comprehension-408": {
+   "reason": "passage_missing_in_source"
+  },
+  "csat-comprehension-409": {
+   "reason": "passage_missing_in_source"
+  },
+  "csat-logical-051": {
+   "reason": "options_missing_in_source",
+   "note": "data-sufficiency item printed with its statements but no (a)-(d) options"
+  },
+  "csat-numeracy-007": {
+   "reason": "options_missing_in_source",
+   "note": "data-sufficiency item printed with its statements but no (a)-(d) options"
+  },
+  "csat-numeracy-008": {
+   "reason": "options_missing_in_source",
+   "note": "data-sufficiency item printed with its statements but no (a)-(d) options"
+  },
+  "csat-numeracy-009": {
+   "reason": "options_missing_in_source",
+   "note": "data-sufficiency item printed with its statements but no (a)-(d) options"
+  },
+  "csat-numeracy-010": {
+   "reason": "options_missing_in_source",
+   "note": "data-sufficiency item printed with its statements but no (a)-(d) options"
+  }
+ }
+}

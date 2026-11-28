@@ -12,7 +12,10 @@ import re
 from pdftext import Line
 
 BULLET_RE = re.compile(r"^\s*y\t\s*")                      # '\ty\t' symbol bullet (never a real word: it's followed by a TAB)
-OL_RE = re.compile(r"^\s*((?:\d{1,2})|(?:[IVX]{1,4})|(?:[A-D]))\.\s+(?=\S)")
+# A list label is followed by a layout TAB in this book ('1.<TAB>text', 'II.<TAB> text'). Ordinary prose that happens
+# to start a line with 'B. A is 10 km ...' has a plain space, so it is not a list item.
+OL_RE = re.compile(r"^\s*((?:\d{1,2})|(?:[IVX]{1,4})|(?:[A-D]))\.\t\s*(?=\S)")
+OL_INNER = re.compile(r"\t\s*((?:\d{1,2})|(?:[IVX]{1,4})|(?:[A-D]))\.\t\s*")   # 2nd item on the same row (statement grids)
 PARA_GAP = 1.5          # pt between one line's bottom and the next line's top that starts a new paragraph
 TERMINAL = (".", "?", ":", ";", "!", ")", "”", "\"")
 
@@ -40,7 +43,7 @@ class BlockBuilder:
         self.blocks: list[dict] = []
         self.margin_of = margin_of        # callable(Line) -> left margin x of that line's column
         self.prev: Line | None = None
-        self._item_x: float | None = None  # x0 of the current list item's first line
+        self._item_x: float | None = None  # indent (x0 minus column margin) of the current list item's first line
 
     def _new_para(self, ln: Line) -> bool:
         p = self.prev
@@ -71,16 +74,18 @@ class BlockBuilder:
                 last["items"].append(item)
             else:
                 self.blocks.append({"type": "ul", "items": [item]})
-            self._item_x = ln.x0
+            self._item_x = ln.x0 - self.margin_of(ln)
         elif (m := OL_RE.match(raw)) and ln.x0 > self.margin_of(ln) + 8:
-            item = {"label": m.group(1), "text": clean(raw[m.end():])}
+            parts = OL_INNER.split(raw[m.end():])          # [text1, label2, text2, ...]
+            items = [{"label": m.group(1), "text": clean(parts[0])}]
+            items += [{"label": parts[i], "text": clean(parts[i + 1])} for i in range(1, len(parts) - 1, 2)]
             if last and last["type"] == "ol":
-                last["items"].append(item)
+                last["items"].extend(items)
             else:
-                self.blocks.append({"type": "ol", "items": [item]})
-            self._item_x = ln.x0
-        elif last and last["type"] in ("ul", "ol") and self._item_x is not None and ln.x0 > self._item_x + 8 \
-                and not (self.prev and ln.y0 - self.prev.y1 > PARA_GAP + 2 and (self.prev.page, self.prev.col) == (ln.page, ln.col)):
+                self.blocks.append({"type": "ol", "items": items})
+            self._item_x = ln.x0 - self.margin_of(ln)
+        elif last and last["type"] in ("ul", "ol") and self._item_x is not None and ln.x0 - self.margin_of(ln) > self._item_x + 8 \
+                and not (self.prev and ln.y0 - self.prev.y1 > 45 and (self.prev.page, self.prev.col) == (ln.page, ln.col)):
             # hanging-indent continuation of the current list item
             if last["type"] == "ul":
                 last["items"][-1] = join(last["items"][-1], text)

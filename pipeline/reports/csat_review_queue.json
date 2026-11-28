@@ -1,0 +1,247 @@
+{
+ "csat-arithmetic-012": [
+  "options_in_figure"
+ ],
+ "csat-arithmetic-029": [
+  "option_count"
+ ],
+ "csat-arithmetic-084": [
+  "no_answer_letter"
+ ],
+ "csat-comprehension-032": [
+  "no_answer_letter",
+  "no_explanation_entry"
+ ],
+ "csat-comprehension-034": [
+  "no_answer_letter",
+  "no_explanation_entry"
+ ],
+ "csat-comprehension-107": [
+  "option_label_duplicated_in_source"
+ ],
+ "csat-comprehension-167": [
+  "explanation_names_other_option"
+ ],
+ "csat-comprehension-198": [
+  "explanation_names_other_option"
+ ],
+ "csat-comprehension-205": [
+  "explanation_may_be_truncated"
+ ],
+ "csat-comprehension-245": [
+  "option_count"
+ ],
+ "csat-comprehension-331": [
+  "explanation_may_be_truncated"
+ ],
+ "csat-comprehension-356": [
+  "dropped_by_upsc"
+ ],
+ "csat-comprehension-357": [
+  "dropped_by_upsc"
+ ],
+ "csat-comprehension-358": [
+  "dropped_by_upsc"
+ ],
+ "csat-comprehension-359": [
+  "dropped_by_upsc"
+ ],
+ "csat-comprehension-360": [
+  "dropped_by_upsc"
+ ],
+ "csat-comprehension-361": [
+  "dropped_by_upsc"
+ ],
+ "csat-comprehension-371": [
+  "passage_missing_in_source"
+ ],
+ "csat-comprehension-372": [
+  "passage_missing_in_source"
+ ],
+ "csat-comprehension-373": [
+  "passage_missing_in_source"
+ ],
+ "csat-comprehension-374": [
+  "passage_missing_in_source"
+ ],
+ "csat-comprehension-375": [
+  "passage_missing_in_source"
+ ],
+ "csat-comprehension-376": [
+  "passage_missing_in_source"
+ ],
+ "csat-comprehension-377": [
+  "passage_missing_in_source"
+ ],
+ "csat-comprehension-405": [
+  "passage_missing_in_source"
+ ],
+ "csat-comprehension-406": [
+  "passage_missing_in_source"
+ ],
+ "csat-comprehension-407": [
+  "passage_missing_in_source"
+ ],
+ "csat-comprehension-408": [
+  "passage_missing_in_source"
+ ],
+ "csat-comprehension-409": [
+  "passage_missing_in_source"
+ ],
+ "csat-comprehension-452": [
+  "no_answer_letter"
+ ],
+ "csat-di-005": [
+  "explanation_may_be_truncated"
+ ],
+ "csat-di-036": [
+  "no_answer_letter",
+  "no_explanation_entry"
+ ],
+ "csat-gma-062": [
+  "options_in_figure"
+ ],
+ "csat-gma-090": [
+  "options_in_figure"
+ ],
+ "csat-logical-047": [
+  "dropped_by_upsc"
+ ],
+ "csat-logical-051": [
+  "options_missing_in_source"
+ ],
+ "csat-logical-095": [
+  "options_in_figure"
+ ],
+ "csat-logical-115": [
+  "explanation_names_other_option"
+ ],
+ "csat-logical-145": [
+  "options_in_figure"
+ ],
+ "csat-logical-148": [
+  "options_in_figure"
+ ],
+ "csat-logical-164": [
+  "dropped_by_upsc",
+  "option_label_duplicated_in_source"
+ ],
+ "csat-logical-167": [
+  "options_in_figure"
+ ],
+ "csat-logical-168": [
+  "options_in_figure"
+ ],
+ "csat-logical-170": [
+  "options_in_figure"
+ ],
+ "csat-logical-172": [
+  "options_in_figure"
+ ],
+ "csat-logical-199": [
+  "no_answer_letter"
+ ],
+ "csat-logical-200": [
+  "no_answer_letter"
+ ],
+ "csat-logical-201": [
+  "no_answer_letter"
+ ],
+ "csat-logical-214": [
+  "no_answer_letter"
+ ],
+ "csat-logical-215": [
+  "explanation_ends_on_other_option_value"
+ ],
+ "csat-logical-216": [
+  "options_in_figure"
+ ],
+ "csat-logical-217": [
+  "options_in_figure"
+ ],
+ "csat-logical-218": [
+  "options_in_figure"
+ ],
+ "csat-logical-219": [
+  "no_answer_letter"
+ ],
+ "csat-logical-223": [
+  "options_in_figure"
+ ],
+ "csat-logical-236": [
+  "options_in_figure"
+ ],
+ "csat-logical-254": [
+  "no_answer_letter",
+  "no_explanation_entry"
+ ],
+ "csat-logical-255": [
+  "no_answer_letter",
+  "no_explanation_entry"
+ ],
+ "csat-logical-256": [
+  "no_answer_letter",
+  "no_explanation_entry"
+ ],
+ "csat-logical-257": [
+  "no_answer_letter",
+  "no_explanation_entry"
+ ],
+ "csat-logical-258": [
+  "no_answer_letter",
+  "no_explanation_entry"
+ ],
+ "csat-logical-259": [
+  "no_answer_letter",
+  "no_explanation_entry"
+ ],
+ "csat-logical-260": [
+  "no_answer_letter",
+  "no_explanation_entry"
+ ],
+ "csat-logical-261": [
+  "no_answer_letter",
+  "no_explanation_entry"
+ ],
+ "csat-logical-262": [
+  "no_answer_letter",
+  "no_explanation_entry"
+ ],
+ "csat-numeracy-001": [
+  "stem_exponent_lost_in_source"
+ ],
+ "csat-numeracy-007": [
+  "options_missing_in_source"
+ ],
+ "csat-numeracy-008": [
+  "options_missing_in_source"
+ ],
+ "csat-numeracy-009": [
+  "options_missing_in_source"
+ ],
+ "csat-numeracy-010": [
+  "options_missing_in_source"
+ ],
+ "csat-numeracy-011": [
+  "options_missing_in_source"
+ ],
+ "csat-numeracy-020": [
+  "explanation_ends_on_other_option_value"
+ ],
+ "csat-numeracy-060": [
+  "option_label_duplicated_in_source"
+ ],
+ "csat-numeracy-061": [
+  "option_label_duplicated_in_source"
+ ],
+ "csat-numeracy-072": [
+  "no_answer_letter",
+  "no_explanation_entry"
+ ],
+ "csat-numeracy-147": [
+  "no_answer_letter"
+ ],
+ "csat-tdtw-041": [
+  "no_answer_letter"
+ ]
+}

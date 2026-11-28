@@ -100,6 +100,7 @@ Every rich-text field is an **ordered array of blocks**, so one renderer serves 
   "answer_raw": "Answer: (b)",
   "explanation_blocks": [ Block ],
   "explanation_image": null,
+  "question_image": null,
   "needs_review": false,
   "review_reasons": [],
   "verified": null,
@@ -114,10 +115,12 @@ Every rich-text field is an **ordered array of blocks**, so one renderer serves 
 | `year` | From `(CSAT-2023)` / `(2025)`. `null` + review flag if missing. |
 | `passage_id` | Set when the question belongs to a shared passage or a shared "Directions" group (including DI graphs). |
 | `options` | Always exactly `a`–`d`, re-sorted by label. |
-| `answer_kind` | `"single"`: one correct letter in `correct`. `"none"`: no answer letter found in the book; `correct` is `null` and the question is flagged. (`"preference"` exists only inside the pipeline: see "Excluded from the website" below.) |
+| `answer_kind` | `"single"`: one correct letter in `correct`. `"dropped"`: the book prints `Answer: X`, i.e. UPSC dropped the question. `"none"`: the book states no answer letter. For `dropped` and `none`, `correct` is `null`; show the explanation and leave the question out of tests and scoring. (`"preference"` exists only inside the pipeline: see §7.) |
 | `answer_raw` | The answer line exactly as printed, for audit. |
+| `options` (figure options) | When the four answer figures are drawn inside a stem figure, `options` is `{"a":"","b":"","c":"","d":""}` and `review_reasons` contains `options_in_figure`. The UI shows letter-only answer buttons. |
+| `question_image` | `{ "src", "w", "h" }` crop of the printed question (maths-heavy CSAT topics). Font glyphs in those topics often extract wrongly (× as `x`/`%`, ⊗ as `®`, stacked fractions), so the UI offers "view original" next to the text. |
 | `explanation_image` | `{ "src", "w", "h" }` crop of the printed solution when the text is unreliable (maths), else `null`. Show it under the text blocks, or instead of them. |
-| `needs_review` / `review_reasons` | Codes, e.g. `no_answer_letter`, `stem_exponent_lost_in_source`, `option_count`, `low_pairing_overlap`, `year_missing`. |
+| `needs_review` / `review_reasons` | Codes. Parsing: `option_count`, `year_missing`, `empty_stem`, `no_explanation_entry`, `no_answer_letter`, `explanation_may_be_truncated`, `passage_count_unknown`, `duplicate_question_no`. Source defects (confirmed, listed in `pipeline/known_issues.json`): `stem_exponent_lost_in_source`, `passage_missing_in_source`, `options_missing_in_source`, `option_label_duplicated_in_source`. Informational: `options_in_figure`, `dropped_by_upsc`. Verification (added by `validate_csat.py` to the review queue only): `explanation_names_other_option`, `explanation_ends_on_other_option_value`, `explanation_fits_neighbour_better`, `ocr_disagrees`. |
 | `verified` | `"auto"` (passed all automatic checks), `"human"` (checked on the review page), or `null`. |
 | `source` | Page numbers are **1-based PDF pages**. They match the printed page numbers in all three books. |
 

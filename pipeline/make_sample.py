@@ -17,7 +17,7 @@ import pymupdf
 sys.path.insert(0, str(Path(__file__).parent))
 from blocks import blocks_to_plain                       # noqa: E402
 from mains import parse_mains                            # noqa: E402
-from prelims import FigureSaver, explanation_crop, parse_explanations, parse_questions  # noqa: E402
+from assemble import assemble_prelims                     # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "source_pdfs"
@@ -58,55 +58,10 @@ MAINS_PICK = (2026, "GS1", range(8, 11), [1, 2])
 
 
 def build_prelims(exam, doc, topic, chapter, qpages, epages, keep, img_dir, id_prefix):
-    rel = f"img/{exam}"
-    figs = FigureSaver(doc, str(img_dir), rel)
-    fig_prefix = id_prefix.replace(f"{exam}-", "", 1)
-    qs, psgs = parse_questions(doc, qpages, figs, fig_prefix)
-    ex = parse_explanations(doc, epages, figs, fig_prefix)
-    out_q, out_p = [], {}
-    for q in qs:
-        if q["local_no"] not in keep:
-            continue
-        if ex.get(q["local_no"], {}).get("answer_kind") == "preference":
-            continue   # never shipped to the site (schema §7); see export_preference.py
-        qid = f"{id_prefix}-{q['local_no']:03d}"
-        e = ex.get(q["local_no"])
-        reasons = []
-        opts = {k: q["options"][k] for k in sorted(q["options"])}
-        if sorted(opts) != ["a", "b", "c", "d"]:
-            reasons.append("option_count")
-        if q["year"] is None:
-            reasons.append("year_missing")
-        if e is None:
-            reasons.append("no_explanation_entry")
-            e = {"answer_kind": "none", "correct": None, "preference": None, "answer_raw": None,
-                 "explanation_blocks": [], "e_page": None, "_regions": []}
-        if e["answer_kind"] == "none":
-            reasons.append("no_answer_letter")
-        last_text = blocks_to_plain(e["explanation_blocks"][-1:]).strip()
-        if last_text and not last_text.endswith((".", "?", "!", ")", "”", '"', "%")) and not last_text[-1].isdigit():
-            reasons.append("explanation_may_be_truncated")
-        exp_img = None
-        if exam == "csat" and topic in EXPLANATION_IMAGE_TOPICS and e["_regions"]:
-            exp_img = explanation_crop(doc, e["_regions"], str(img_dir / f"{fig_prefix}-{q['local_no']:03d}-sol"), rel)
-        pid = None
-        if q["passage_ref"] is not None:
-            p = q["passage_ref"]
-            pid = f"{id_prefix}-p{p['_key']}"
-            if pid not in out_p:
-                out_p[pid] = {"id": pid, "exam": exam, "topic": topic, "directions": p["directions"],
-                              "blocks": p["blocks"], "question_ids": [],
-                              "source": {"pdf": exam, "page_start": min(p["_pages"]), "page_end": max(p["_pages"])}}
-            out_p[pid]["question_ids"].append(qid)
-        out_q.append({
-            "id": qid, "exam": exam, "topic": topic, "chapter": chapter, "local_no": q["local_no"],
-            "year": q["year"], "passage_id": pid, "stem_blocks": q["stem_blocks"], "options": opts,
-            "answer_kind": e["answer_kind"], "correct": e["correct"], "preference": e["preference"],
-            "answer_raw": e["answer_raw"], "explanation_blocks": e["explanation_blocks"],
-            "explanation_image": exp_img, "needs_review": bool(reasons), "review_reasons": reasons,
-            "verified": None, "source": {"pdf": exam, "q_page": q["q_page"], "e_page": e["e_page"]},
-        })
-    return out_q, list(out_p.values())
+    q, p, _excluded, _report = assemble_prelims(
+        exam, doc, topic, chapter, qpages, epages, img_dir, id_prefix, keep=keep,
+        explanation_images=(exam == "csat" and topic in EXPLANATION_IMAGE_TOPICS))
+    return q, p
 
 
 def main():
