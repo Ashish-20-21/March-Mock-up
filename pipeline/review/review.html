@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review (dev only)</title>
+<link rel="stylesheet" href="/css/app.css">
+<style>
+  main { max-width: 1500px; }
+  .cols { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1100px) { .cols { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+  .pages img { width: 100%; border: 1px solid var(--line); margin-bottom: .5rem; background: #fff; }
+  .rec .opt { cursor: default; }
+  .flags { color: var(--bad); font-weight: 600; }
+  .done { color: var(--good); }
+  .controls { position: sticky; top: 0; background: var(--bg); padding: .5rem 0; z-index: 2; border-bottom: 1px solid var(--line); }
+  .controls input[type=text] { font: inherit; padding: .4rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); }
+</style>
+</head>
+<body>
+<header class="top"><span class="brand">Review page · dev only, never deployed</span></header>
+<main>
+  <div class="controls row wrap">
+    <label>Mode <select id="mode">
+      <option value="flagged">Flagged only</option>
+      <option value="sample">Random sample (30 per year)</option>
+      <option value="unreviewed">All not yet reviewed</option>
+      <option value="all">All</option>
+    </select></label>
+    <label>Go to id <input type="text" id="goto" placeholder="csat-logical-115" size="22"></label>
+    <span class="grow"></span>
+    <span id="count" class="small muted"></span>
+    <button class="btn" id="prev">← Prev</button>
+    <button class="btn" id="next">Next →</button>
+  </div>
+  <div class="row wrap" style="margin:.75rem 0">
+    <button class="btn primary" data-v="correct">1 · Correct</button>
+    <button class="btn danger" data-v="wrong">2 · Wrong</button>
+    <button class="btn" data-v="skip">3 · Skip</button>
+    <input type="text" id="note" placeholder="Note (what is wrong?)" size="40" style="font:inherit;padding:.45rem">
+    <span id="state" class="small"></span>
+  </div>
+  <div class="cols">
+    <section class="rec" id="rec"></section>
+    <section class="pages" id="pages"></section>
+  </div>
+</main>
+<script type="module">
+import { blocks, inline, hydrate } from '/js/render.js';
+import { esc } from '/js/ui.js';
+
+const EXAM = new URLSearchParams(location.search).get('exam') || 'csat';
+const ex = await (await fetch(`/data/${EXAM}.json`)).json();
+const passages = new Map(ex.passages.map((p) => [p.id, p]));
+let { flagged, verdicts } = await (await fetch(`/api/queue?exam=${EXAM}`)).json();
+const byId = new Map(ex.questions.map((q) => [q.id, q]));
+
+// Deterministic sample: 30 per year (seeded shuffle, so the sample is the same every time).
+function seeded(seed) { return () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }; }
+function sample() {
+  const rnd = seeded(2026), byYear = {};
+  for (const q of ex.questions) (byYear[q.year] ||= []).push(q);
+  return Object.values(byYear).flatMap((qs) => qs.map((q) => [rnd(), q]).sort((a, b) => a[0] - b[0]).slice(0, 30).map((x) => x[1]));
+}
+
+let list = [], i = 0;
+function build() {
+  const m = document.getElementById('mode').value;
+  const all = ex.questions;
+  list = m === 'flagged' ? all.filter((q) => q.needs_review || flagged[q.id])
+    : m === 'sample' ? sample()
+    : m === 'unreviewed' ? all.filter((q) => !verdicts[q.id])
+    : all;
+  i = Math.max(0, list.findIndex((q) => !verdicts[q.id]));
+  show();
+}
+
+function show() {
+  const q = list[i];
+  const reviewed = list.filter((x) => verdicts[x.id]).length;
+  document.getElementById('count').textContent = `${i + 1} / ${list.length} · ${reviewed} reviewed in this list`;
+  if (!q) { document.getElementById('rec').innerHTML = '<p class="empty">Nothing here.</p>'; return; }
+  const p = q.passage_id ? passages.get(q.passage_id) : null;
+  const reasons = [...new Set([...(q.review_reasons || []), ...(flagged[q.id] || [])])];
+  const v = verdicts[q.id];
+  document.getElementById('state').innerHTML = v ? `<span class="done">${esc(v.verdict)}</span> ${esc(v.note || '')}` : 'not reviewed';
+  document.getElementById('note').value = v?.note || '';
+  document.getElementById('rec').innerHTML = `<div class="q">
+    <p><b>${esc(q.id)}</b> · year ${q.year ?? '?'} · Q${q.local_no} · q p.${q.source.q_page} · e p.${q.source.e_page ?? '–'}</p>
+    ${reasons.length ? `<p class="flags">${reasons.map(esc).join(', ')}</p>` : ''}
+    ${p ? `<details><summary>Passage ${esc(p.id)} (${p.question_ids.length} Qs)</summary><p class="directions">${inline(p.directions || '')}</p>${blocks(p.blocks)}</details>` : ''}
+    <div class="stem">${blocks(q.stem_blocks)}</div>
+    <ol class="opts">${'abcd'.split('').map((l) => `<li><div class="opt${q.correct === l ? ' ok' : ''}"><span class="L">${l}</span><span>${inline(q.options[l] || '—')}</span></div></li>`).join('')}</ol>
+    <p><b>answer_kind:</b> ${esc(q.answer_kind)} · <b>correct:</b> ${esc(q.correct ?? '–')} · <b>raw:</b> ${esc(q.answer_raw ?? '')}</p>
+    <h3>Explanation</h3>${blocks(q.explanation_blocks)}
+    ${q.question_image ? `<p class="small muted">question crop</p><img data-src="${esc(q.question_image.src)}">` : ''}
+    ${q.explanation_image ? `<p class="small muted">solution crop</p><img data-src="${esc(q.explanation_image.src)}">` : ''}
+  </div>`;
+  hydrate(document.getElementById('rec'));
+  const pages = [...new Set([q.source.q_page, q.source.e_page].filter(Boolean))];
+  document.getElementById('pages').innerHTML = pages.map((n) =>
+    `<p class="small muted">PDF page ${n}</p><img src="/api/page?pdf=${q.source.pdf}&n=${n}" alt="page ${n}">`).join('');
+  history.replaceState(null, '', `?exam=${EXAM}#${q.id}`);
+}
+
+async function verdict(v) {
+  const q = list[i];
+  const note = document.getElementById('note').value;
+  await fetch('/api/verdict', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ exam: EXAM, id: q.id, verdict: v, note }) });
+  verdicts[q.id] = { verdict: v, note };
+  if (i < list.length - 1) i++;
+  show();
+}
+
+document.getElementById('mode').onchange = build;
+document.getElementById('prev').onclick = () => { i = Math.max(0, i - 1); show(); };
+document.getElementById('next').onclick = () => { i = Math.min(list.length - 1, i + 1); show(); };
+document.querySelectorAll('[data-v]').forEach((b) => { b.onclick = () => verdict(b.dataset.v); });
+document.getElementById('goto').onchange = (e) => {
+  const id = e.target.value.trim();
+  if (!byId.has(id)) return;
+  let k = list.findIndex((q) => q.id === id);
+  if (k < 0) { list = [byId.get(id), ...list]; k = 0; }
+  i = k; show();
+};
+addEventListener('keydown', (e) => {
+  if (e.target.closest('input,select,textarea')) return;
+  if (e.key === '1') verdict('correct');
+  if (e.key === '2') verdict('wrong');
+  if (e.key === '3') verdict('skip');
+  if (e.key === 'ArrowRight') document.getElementById('next').click();
+  if (e.key === 'ArrowLeft') document.getElementById('prev').click();
+});
+const start = location.hash.slice(1);
+build();
+if (start && byId.has(start)) { document.getElementById('goto').value = start; document.getElementById('goto').onchange({ target: document.getElementById('goto') }); }
+</script>
+</body>
+</html>

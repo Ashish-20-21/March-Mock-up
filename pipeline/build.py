@@ -26,6 +26,8 @@ DATA = ROOT / "site" / "data"
 DIST = ROOT / "dist"
 BOOK_BUILDS = [("csat", "build_csat.py"), ("gs1", "build_gs1.py"), ("mains", "build_mains.py")]
 TITLES = {"csat": "CSAT (Paper II)", "gs1": "GS Paper I", "mains": "Mains GS I–IV"}
+# A "single" answer still can't be scored when the book left out what the question needs.
+UNSCORABLE = {"options_missing_in_source", "passage_missing_in_source", "key_conflicts_with_explanation"}
 IST = timezone(timedelta(hours=5, minutes=30))
 
 
@@ -34,7 +36,7 @@ def prelims_manifest(exam: str, d: dict) -> dict:
     ys = sorted({q["year"] for q in qs if q["year"]})
     return {"file": f"{exam}.json", "kind": "prelims", "title": TITLES[exam], "questions": len(qs),
             "passages": len(d["passages"]), "years": [ys[0], ys[-1]] if ys else [],
-            "scorable": sum(1 for q in qs if q["answer_kind"] == "single"),
+            "scorable": sum(1 for q in qs if q["answer_kind"] == "single" and not set(q["review_reasons"]) & UNSCORABLE),
             "topics": [{"slug": t["slug"], "name": t["name"],
                         "questions": sum(1 for q in qs if q["topic"] == t["slug"])} for t in d["topics"]]}
 
@@ -64,6 +66,29 @@ def inline(obj, root: Path):
             inline(v, root)
 
 
+REPORTS = Path(__file__).resolve().parent / "reports"
+
+
+def apply_verification(exam: str, d: dict) -> None:
+    """Fill each question's `verified` field (schema §3).
+
+    "human": marked Correct on the dev review page (pipeline/reports/human_review.json).
+    "auto":  no flags in the exam file and not in the validator's review queue.
+    A "wrong" verdict adds the `human_marked_wrong` flag; nothing is ever changed automatically.
+    """
+    hr = REPORTS / "human_review.json"
+    verdicts = json.loads(hr.read_text()).get(exam, {}) if hr.exists() else {}
+    rq = REPORTS / f"{exam}_review_queue.json"
+    queue = json.loads(rq.read_text()) if rq.exists() else {}
+    for q in d.get("questions", []):
+        v = (verdicts.get(q["id"]) or {}).get("verdict")
+        if v == "wrong" and "human_marked_wrong" not in q["review_reasons"]:
+            q["needs_review"] = True
+            q["review_reasons"].append("human_marked_wrong")
+        q["verified"] = ("human" if v == "correct" else
+                         "auto" if not q["needs_review"] and q["id"] not in queue else None)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-books", action="store_true")
@@ -82,6 +107,9 @@ def main() -> int:
         if not f.exists():
             continue
         d = json.loads(f.read_text())
+        if exam != "mains":
+            apply_verification(exam, d)
+            f.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         exams[exam] = prelims_manifest(exam, d) if exam != "mains" else {
             "file": "mains.json", "kind": "mains", "title": TITLES[exam], "items": len(d["items"])}
         docs += search_docs(exam, d)

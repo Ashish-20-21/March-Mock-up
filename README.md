@@ -44,4 +44,18 @@ python pipeline/check_sources.py
 | `python pipeline/make_sample.py` | builds the hand-checked sample bundle in `samples/` (format: `schema.md`) |
 | `python pipeline/export_preference.py` | writes the 21 CSAT Decision-Making preference questions (no single official key, kept off the website) to `dist/CSAT_Decision_Making_preference_questions.md` |
 
-More steps (full build, deploy) are added as each phase lands.
+| `python pipeline/review_server.py` | **dev-only review page** at http://127.0.0.1:8765/: each question beside its PDF pages, Correct / Wrong / Skip saved to `pipeline/reports/human_review.json` (flagged-only, 30-per-year sample, or all). Re-run `build.py` afterwards to apply the verdicts. Never deployed. |
+
+## Using the site
+
+Open `site/index.html` through any static server (for example `cd site && python -m http.server`), or the GitHub Pages URL once deployed. Choose **Import data** and pick `dist/data-bundle.zip`. If `site/data/` exists (developer mode), the site reads it directly; an imported bundle takes priority.
+
+* **Practice:** by topic or by year, one question at a time, instant answer and explanation. Keys: `a`–`d` answer, `e` show answer, `n`/`p` next/previous, `b` bookmark, `m` review later.
+* **Mixed Test / custom test:** pool (GS / CSAT / both), count (default 100), topics and years, prefer unattempted, optional timer (default off, 1.2 min per question), optional UPSC-style marks. Results show score, accuracy, time, a topic breakdown (weakest first) and every question with its explanation.
+* **Your data stays in the browser:** attempts, bookmarks, notes and tests are stored in IndexedDB. Use **Download my scores** (JSON, plus a CSV summary of tests) to back up, and **Import progress** to restore or merge on another device.
+* Marking constants and test defaults live in `site/js/config.js`. The marks are reference values that are **not confirmed**.
+* After changing any site file, bump `VERSION` in `site/sw.js` so installed copies update.
+
+Questions without a single answer key (dropped by UPSC, no answer in the book, passage or options missing in the book, key contradicting its own solution) are readable in practice but never used in tests or scores.
+
+Deployment to GitHub Pages is set up in Phase 5.

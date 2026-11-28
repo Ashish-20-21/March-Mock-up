@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UPSC Practice</title>
+  <meta name="description" content="Practise UPSC Prelims questions offline with your own data bundle.">
+  <meta name="theme-color" content="#1f3a5f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    // Set the theme before the page paints, so dark mode doesn't flash white.
+    try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'auto'; } catch (e) {}
+  </script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="#/">UPSC Practice</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#/">Home</a>
+      <a href="#/search">Search</a>
+      <a href="#/progress">Progress</a>
+    </nav>
+    <button id="theme" class="icon-btn" type="button" aria-label="Change theme">Auto</button>
+  </header>
+  <main id="main" tabindex="-1"><p class="empty">Loading…</p></main>
+  <noscript><p class="empty">This site needs JavaScript.</p></noscript>
+</body>
+</html>

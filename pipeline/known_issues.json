@@ -70,6 +70,10 @@
   "csat-numeracy-010": {
    "reason": "options_missing_in_source",
    "note": "data-sufficiency item printed with its statements but no (a)-(d) options"
+  },
+  "csat-logical-115": {
+   "reason": "key_conflicts_with_explanation",
+   "note": "book's answer line says (c) but its own worked solution concludes (b); check the official UPSC 2017 key"
   }
  }
 }
