@@ -48,7 +48,7 @@ EXPLANATION_IMAGE_TOPICS = {"logical", "gma", "numeracy", "arithmetic", "geometr
 CSAT_PICKS = [
     ("comprehension", range(5, 6), range(87, 88), [1, 2, 3]),
     ("logical", range(137, 138), range(171, 172), [90, 91]),
-    ("decision", range(192, 194), range(196, 197), [24]),
+    ("decision", range(190, 191), range(194, 195), [1]),   # 2026 item with a real key (Q5-25 are excluded: see schema §7)
     ("numeracy", range(221, 222), range(236, 237), [1]),
     ("di", range(313, 314), range(323, 324), [3, 4, 5]),
 ]
@@ -67,6 +67,8 @@ def build_prelims(exam, doc, topic, chapter, qpages, epages, keep, img_dir, id_p
     for q in qs:
         if q["local_no"] not in keep:
             continue
+        if ex.get(q["local_no"], {}).get("answer_kind") == "preference":
+            continue   # never shipped to the site (schema §7); see export_preference.py
         qid = f"{id_prefix}-{q['local_no']:03d}"
         e = ex.get(q["local_no"])
         reasons = []

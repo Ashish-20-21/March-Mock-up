@@ -28,7 +28,10 @@ NUM_WORDS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "
 
 E_START = re.compile(r"^\s*(\d{1,4})\.\s*(?=(Answer|Solution|Ans)\b)")
 E_START_SWAPPED = re.compile(r"^\s*((?:Answer|Solution)\b.*?)\t\s*(\d{1,4})\.\s*$")   # 'Answer: (d)\t6.' (number printed right of answer)
-PREF_RE = re.compile(r"More preferred\s*\(?([a-d])\)?\s*[;,]?\s*less preferred\s*\(?([a-d])\)?", re.I)
+# 2011-13 Decision-Making items carry no single key, only the book's preference, printed three ways:
+#   'More preferred (b); less preferred (c)'  'More preferable (a); less preferable (c)'  '(d) more preferable; (c) less preferable'
+PREF_RE = re.compile(r"More prefer(?:red|able)\s*\(?([a-d])\)?\s*[;,.]?\s*less prefer(?:red|able)\s*\(?([a-d])\)?", re.I)
+PREF_RE_REVERSED = re.compile(r"\(([a-d])\)\s*more prefer(?:red|able)\s*[;,.]?\s*\(([a-d])\)\s*less prefer(?:red|able)", re.I)
 LETTER_RE = re.compile(r"^(?:Answer|Solution|Ans)\s*[:.]?\s*(?:The correct (?:option|answer) is (?:option\s*)?)?\(?([a-dA-D])\)", re.I)
 LETTER_BARE_RE = re.compile(r"^(?:Answer|Solution)\s*[:.]?\s*([A-D])\b")     # 'Solution: C' (capital, no brackets)
 EXPLANATION_LABEL = re.compile(r"^\s*(<b>)?Explanation\s*:?\s*(</b>)?\s*$", re.I)
@@ -211,7 +214,7 @@ def parse_explanations(doc, pages: range, figs: FigureSaver, fig_prefix: str) ->
             entries[start_no] = cur
             rest_c = clean(re.sub(r"</?b>", "", rest))
             cur["answer_raw"] = rest_c
-            if pm := PREF_RE.search(rest_c):
+            if pm := (PREF_RE.search(rest_c) or PREF_RE_REVERSED.search(rest_c)):
                 cur.update(answer_kind="preference", correct=None, preference={"more": pm.group(1).lower(), "less": pm.group(2).lower()})
                 tail = rest_c[pm.end():]
             elif lm := (LETTER_RE.match(rest_c) or LETTER_BARE_RE.match(rest_c)):

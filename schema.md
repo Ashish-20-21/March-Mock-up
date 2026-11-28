@@ -114,7 +114,7 @@ Every rich-text field is an **ordered array of blocks**, so one renderer serves 
 | `year` | From `(CSAT-2023)` / `(2025)`. `null` + review flag if missing. |
 | `passage_id` | Set when the question belongs to a shared passage or a shared "Directions" group (including DI graphs). |
 | `options` | Always exactly `a`–`d`, re-sorted by label. |
-| `answer_kind` | `"single"`: one correct letter in `correct`. `"preference"`: 2011–13 Decision-Making items with **no single official key**; the book only gives `preference: { "more": "b", "less": "c" }` and `correct` is `null`. `"none"`: no answer letter found in the book; `correct` is `null` and the question is flagged. |
+| `answer_kind` | `"single"`: one correct letter in `correct`. `"none"`: no answer letter found in the book; `correct` is `null` and the question is flagged. (`"preference"` exists only inside the pipeline: see "Excluded from the website" below.) |
 | `answer_raw` | The answer line exactly as printed, for audit. |
 | `explanation_image` | `{ "src", "w", "h" }` crop of the printed solution when the text is unreliable (maths), else `null`. Show it under the text blocks, or instead of them. |
 | `needs_review` / `review_reasons` | Codes, e.g. `no_answer_letter`, `stem_exponent_lost_in_source`, `option_count`, `low_pairing_overlap`, `year_missing`. |
@@ -170,12 +170,16 @@ Each entry holds the question text only (stem plus options for Prelims, the ques
 
 ## 6. Things the UI must handle (found in the source)
 
-* `answer_kind: "preference"` and `"none"`: no right/wrong. Show the book's note. These are excluded from tests and scoring by default.
+* `answer_kind: "none"`: no right/wrong. Show the book's note and exclude it from tests and scoring.
 * Figures inside stems (CSAT reasoning, DI) and inside passages (DI graphs).
 * Statement labels in Roman numerals (`I`, `II`) as well as digits.
 * `explanation_image` present: show it, and keep the text collapsed beneath it.
 * Some stems lost their exponents **in the printed book itself** (e.g. CSAT Basic Numeracy Q1 prints `6129 × 7307` for 6¹²⁹ × 7³⁰⁷). These are flagged `stem_exponent_lost_in_source`. A future human-made corrections file can fix them; the pipeline never guesses.
 
+## 7. Excluded from the website
+
+**CSAT Decision-Making preference questions (21 items, Q5–Q25, 2011–2013).** These have no single official key. The book prints only "More preferred (x); less preferred (y)" (also worded "preferable", or with the letters first). The owner decided on 2026-11-29 that they are **not** shipped in `csat.json`. `pipeline/export_preference.py` writes them, with the book's preferences and reasoning, to `dist/CSAT_Decision_Making_preference_questions.md` for separate practice. The validation report lists them as "excluded by decision", not as missing.
+
 ## Sample
 
-`samples/sample-bundle/` holds a hand-checked bundle in exactly this format: 10 CSAT questions (2 passage groups including a DI graph group, 2 figure questions, 1 preference item, 1 maths item with an explanation image), 5 GS questions and 2 Mains items. It contains Unacademy text, so it is **git-ignored**. `pipeline/make_sample.py` regenerates it.
+`samples/sample-bundle/` holds a hand-checked bundle in exactly this format: 10 CSAT questions (2 passage groups including a DI graph group, 2 figure questions, 1 maths item with an explanation image, 1 current Decision-Making item), 5 GS questions and 2 Mains items. It contains Unacademy text, so it is **git-ignored**. `pipeline/make_sample.py` regenerates it.
