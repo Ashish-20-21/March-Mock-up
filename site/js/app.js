@@ -3,6 +3,7 @@
 import * as data from './data.js';
 import * as progress from './progress.js';
 import { practiceView, testSetupView, testRunView, resultView } from './quiz.js';
+import { mainsListView, mainsItemView } from './mains.js';
 import { $, $$, esc, pct, fmtDate, fmtDuration, download, toast, confirmBox } from './ui.js';
 import { EXAM_NAMES, PRELIMS } from './config.js';
 
@@ -96,7 +97,7 @@ async function homeView(el) {
       <a class="btn" href="#/practice?set=mark">Review later (${nMark})</a>
     </div>
     <h2>Mains</h2>
-    <div class="card exam off"><h3>Mains GS I–IV</h3><p class="muted">${data.has('mains') ? '<a href="#/mains">Open the reader</a>' : 'Not imported yet. The Mains reader comes in a later phase.'}</p></div>
+    ${await mainsCard()}
     <h2>Your progress</h2>
     <section class="stats">
       <div class="stat"><b>${s.attempted}</b><span>questions attempted</span></div>
@@ -108,6 +109,16 @@ async function homeView(el) {
     ${progressButtons()}
     ${dataStatus()}`;
   el.innerHTML = html;
+}
+
+async function mainsCard() {
+  if (!data.has('mains')) return `<div class="card exam off"><h3>Mains GS I–IV</h3><p class="muted">Not imported yet.</p></div>`;
+  const m = await data.exam('mains');
+  const rev = m.items.filter((i) => progress.qstate(i.id).revised).length;
+  return `<a class="card exam" href="#/mains"><h3>Mains GS I–IV</h3>
+    <p>${m.items.length} questions with model answers · ${m.papers.length} papers</p>
+    <div class="meter" role="img" aria-label="${pct(rev, m.items.length)}% revised"><i style="width:${pct(rev, m.items.length)}%"></i></div>
+    <p class="small muted">${rev} revised</p></a>`;
 }
 
 function dataStatus() {
@@ -230,6 +241,13 @@ async function searchView(el, p) {
       const q = await data.question(id);
       if (!q) continue;
       const ex = await data.exam(exam);
+      if (exam === 'mains') {
+        let snipM = esc(text.slice(0, 200) + (text.length > 200 ? '…' : ''));
+        for (const t of terms) snipM = snipM.replace(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), (mm) => `<mark>${mm}</mark>`);
+        out.push(`<a class="hit" href="#/mains-q?id=${encodeURIComponent(id)}">
+          <span class="small muted">Mains · ${q.year} · ${esc(q.paper.replace('GS', 'GS '))} · Q${q.q_no}${q.part ? `(${q.part})` : ''} · ${q.marks} marks</span><span>${snipM}</span></a>`);
+        continue;
+      }
       const i = Math.max(0, text.indexOf(terms[0]) - 60);
       let snip = esc((i ? '…' : '') + text.slice(i, i + 200) + '…');
       for (const t of terms) snip = snip.replace(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), (m) => `<mark>${m}</mark>`);
@@ -259,6 +277,16 @@ async function progressView(el) {
     }
     html += '</tbody></table></div>';
   }
+  if (data.has('mains')) {
+    const m = await data.exam('mains');
+    html += `<h2>Mains</h2><div class="tablewrap"><table class="data"><thead><tr><th>Paper</th><th>Questions</th><th>Revised</th><th>Bookmarked</th></tr></thead><tbody>
+      ${['GS1', 'GS2', 'GS3', 'GS4'].map((pp) => {
+        const its = m.items.filter((i) => i.paper === pp);
+        const rv = its.filter((i) => progress.qstate(i.id).revised).length;
+        const bm = its.filter((i) => progress.qstate(i.id).bm).length;
+        return `<tr><td><a href="#/mains?paper=${pp}">${pp.replace('GS', 'GS ')}</a></td><td>${its.length}</td><td>${rv}</td><td>${bm ? `<a href="#/mains?paper=${pp}&state=bm">${bm}</a>` : 0}</td></tr>`;
+      }).join('')}</tbody></table></div>`;
+  }
   const ts = progress.tests();
   html += `<h2>Tests</h2>${ts.length ? `<div class="tablewrap"><table class="data"><thead><tr><th>Date</th><th>Type</th><th>Score</th><th>Accuracy</th><th>Time</th></tr></thead><tbody>
     ${ts.map((t) => `<tr><td><a href="#/result?id=${t.id}">${esc(fmtDate(t.at))}</a></td><td>${esc(t.type)} · ${esc(t.pool.map((x) => SHORT[x]).join('+'))}</td>
@@ -268,16 +296,12 @@ async function progressView(el) {
   el.innerHTML = html;
 }
 
-async function mainsView(el) {
-  el.innerHTML = `<div class="bar"><a class="back" href="#/" aria-label="Back">←</a><h1>Mains</h1></div>
-    <p class="empty">The Mains reader arrives in a later phase. ${data.has('mains') ? '' : 'Mains is not in your data bundle yet.'}</p>`;
-}
-
 // ---------------------------------------------------------------- router
 
 const ROUTES = {
   '': homeView, data: dataView, exam: examView, practice: practiceView, 'test-setup': testSetupView,
-  test: testRunView, result: resultView, search: searchView, progress: progressView, mains: mainsView,
+  test: testRunView, result: resultView, search: searchView, progress: progressView,
+  mains: mainsListView, 'mains-q': mainsItemView,
 };
 
 async function route() {
@@ -297,7 +321,7 @@ async function route() {
     console.error(err);
     el.innerHTML = `<p class="empty">Something went wrong: ${esc(err.message)}</p>`;
   }
-  if (!['practice', 'test'].includes(name)) scrollTo({ top: 0 });
+  if (!['practice', 'test', 'mains-q'].includes(name)) scrollTo({ top: 0 });
 }
 
 // ---------------------------------------------------------------- theme + start

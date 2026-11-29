@@ -56,6 +56,7 @@ export async function exam(name) {
   d.passById = new Map((d.passages || []).map((p) => [p.id, p]));
   d.topicName = Object.fromEntries((d.topics || []).map((t) => [t.slug, t.name]));
   for (const q of d.questions || []) { q._scorable = scorable(q); d.byId.set(q.id, q); }
+  for (const it of d.items || []) d.byId.set(it.id, it);     // Mains
   exams[name] = d;
   return d;
 }

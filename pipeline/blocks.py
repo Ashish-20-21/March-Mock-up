@@ -11,7 +11,7 @@ import re
 
 from pdftext import Line
 
-BULLET_RE = re.compile(r"^\s*y\t\s*")                      # '\ty\t' symbol bullet (never a real word: it's followed by a TAB)
+BULLET_RE = re.compile(r"^\s*y(?:\t|\s+(?=<b>|[A-Z]))\s*")                      # '\ty\t' symbol bullet (never a real word: it's followed by a TAB)
 # A list label is followed by a layout TAB in this book ('1.<TAB>text', 'II.<TAB> text'). Ordinary prose that happens
 # to start a line with 'B. A is 10 km ...' has a plain space, so it is not a list item.
 OL_RE = re.compile(r"^\s*((?:\d{1,2})|(?:[IVX]{1,4})|(?:[A-D]))\.\t\s*(?=\S)")
@@ -22,7 +22,7 @@ TERMINAL = (".", "?", ":", ";", "!", ")", "”", "\"")
 
 def clean(text: str) -> str:
     """Normalise whitespace in one line of text (tabs come from PDF layout, not content)."""
-    t = text.replace("­", "").replace("\t", " ")
+    t = text.replace("­", "").replace("\u200b", "").replace("\ufeff", "").replace("\t", " ")
     t = re.sub(r"[  ]{2,}", " ", t)
     return t.strip()
 

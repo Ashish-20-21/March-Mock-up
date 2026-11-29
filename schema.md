@@ -144,24 +144,33 @@ Every rich-text field is an **ordered array of blocks**, so one renderer serves 
 
 ```json
 {
-  "id": "mains-2026-gs1-q01",
+  "id": "mains-2026-gs4-q01a",
   "year": 2026,
-  "paper": "GS1",
+  "paper": "GS4",
   "section": "A",
   "q_no": 1,
+  "part": "a",
   "marks": 10,
   "word_limit": 150,
-  "question": "Analyze the importance of Ashokan inscriptions for reconstructing Mauryan history.",
+  "question": "…",
   "answer_blocks": [ Block ],
-  "topic_tags": [],
+  "topic_tags": ["Probity in Governance"],
   "needs_review": false,
   "review_reasons": [],
-  "source": { "pdf": "mains", "page_start": 8, "page_end": 9 }
+  "source": { "pdf": "mains", "page_start": 80, "page_end": 81 }
 }
 ```
-`marks` / `word_limit` come from the `(10 marks / 150 words)` tag, falling back to the section banner. `topic_tags` stays empty in v1.
 
----
+| field | notes |
+|---|---|
+| `id` | `mains-{year}-{paper}-q{NN}{part}`. A label printed twice in one paper gets `-2` and the flag `question_label_duplicated_in_source`. |
+| `part` | Sub-part letter (`a`, `b`, …) when the book prints `Q1(a)`, `Q2b.` or a bare `(b)` with its own marks tag; else `null`. |
+| `section` | From a `SECTION A` banner when the paper has one, else `null`. |
+| `marks` / `word_limit` | From the question's tag, which comes in many forms: `(10 marks / 150 words)`, `(150 Words, 10 Marks)`, `(Answer in 150 words) 10 Marks`. When the book prints no marks (all of 2025, some case studies), they are taken from the paper's own pattern and the item carries `marks_inferred`; the UI labels them "marks inferred". |
+| `topic_tags` | The book's own `Tag:` line (2013–2022 papers), kept whole; empty when the book has none. |
+| `answer_blocks` | Headings (level 2 = Introduction / Body / Conclusion / Way Forward), paragraphs, bullets, figures, and callouts titled `Decoding the Question`, `Approach`, `Value Addition`, `Linked Previous Year Questions`. |
+
+The Mains file also has `papers: [{year, paper, title, pages: [first, last]}]`. Papers are split at the large banner each one opens with; the contents page is used only as a cross-check.
 
 ## 5. Search index (`search.json`)
 

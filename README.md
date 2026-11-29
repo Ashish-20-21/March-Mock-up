@@ -46,6 +46,7 @@ python pipeline/check_sources.py
 
 | `python pipeline/ocr_answer_lines.py gs1` | GS second reader: OCRs each answer line from the page image (whole-page OCR mis-pairs numbers on the GS layout) |
 | `python pipeline/validate_gs1.py` | writes `pipeline/reports/gs1_validation_report.md` + `gs1_review_queue.json` (counts, structure, statement-verdict check, duplicate-key check, OCR, distribution) |
+| `python pipeline/validate_mains.py` | writes `pipeline/reports/mains_validation_report.md` (papers, marks totals per paper, numbering gaps, flags, scans) |
 | `python pipeline/review_server.py` | **dev-only review page** at http://127.0.0.1:8765/: each question beside its PDF pages, Correct / Wrong / Skip saved to `pipeline/reports/human_review.json` (flagged-only, 30-per-year sample, or all). Re-run `build.py` afterwards to apply the verdicts. Never deployed. |
 
 ## Using the site
@@ -59,5 +60,7 @@ Open `site/index.html` through any static server (for example `cd site && python
 * After changing any site file, bump `VERSION` in `site/sw.js` so installed copies update.
 
 Questions without a single answer key (dropped by UPSC, no answer in the book, passage or options missing in the book, key contradicting its own solution) are readable in practice but never used in tests or scores.
+
+* **Mains reader:** filter by year, paper, marks / word limit, the book's topic tag and your own status (revised, bookmarked); search; the answer stays hidden until **Show answer**. Mark questions revised, bookmark them, keep notes, and print a question with its answer. Keys: `s` show answer, `n`/`p`, `b`, `r`.
 
 Deployment to GitHub Pages is set up in Phase 5.
