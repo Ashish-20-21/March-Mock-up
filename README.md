@@ -1,5 +1,7 @@
 # UPSC Practice (static site)
 
+**Live site:** https://ashish-20-21.github.io/March-Mock-up/ (code only; import your own data bundle the first time)
+
 A static website for practising UPSC Prelims MCQs (GS Paper I and CSAT) and reading Mains questions with model answers. There's no backend and no login. It's hosted on GitHub Pages.
 
 ## ⚠️ Content & copyright: read first
@@ -63,4 +65,19 @@ Questions without a single answer key (dropped by UPSC, no answer in the book, p
 
 * **Mains reader:** filter by year, paper, marks / word limit, the book's topic tag and your own status (revised, bookmarked); search; the answer stays hidden until **Show answer**. Mark questions revised, bookmark them, keep notes, and print a question with its answer. Keys: `s` show answer, `n`/`p`, `b`, `r`.
 
-Deployment to GitHub Pages is set up in Phase 5.
+## Deploying (GitHub Pages)
+
+`.github/workflows/pages.yml` publishes the `site/` folder on every push to `main` that touches `site/`. The repo's **Settings → Pages → Source** is set to **GitHub Actions** (one-time). The workflow refuses to run if `site/` contains study data (`data/`, `img/`, PDFs or a bundle). To redeploy by hand: **Actions → Deploy site to GitHub Pages → Run workflow**.
+
+After changing any site file, bump `VERSION` in `site/sw.js` so installed copies pick up the new code.
+
+## First use on a phone or laptop
+
+1. Open the live site in Chrome.
+2. Choose **Import data** and pick `data-bundle.zip` (keep a copy in your own Google Drive). It is stored in the browser, so the site then works offline.
+3. Optional: Chrome menu → **Add to Home screen / Install** to use it like an app.
+4. Use **Download my scores** now and then to back up your progress; **Import progress** restores it on another device.
+
+## Updating the data later
+
+Put new or corrected PDFs in `source_pdfs/`, run `python pipeline/build.py`, then re-import the new `dist/data-bundle.zip` on the site. Progress is kept: question IDs don't contain the year, so corrections never orphan your attempts.
