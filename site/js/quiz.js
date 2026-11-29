@@ -424,7 +424,7 @@ export async function resultView(el, p) {
       <button class="btn" data-act="dl-csv">Download CSV summary</button>
     </div>
     <h2>By topic <span class="muted small">(weakest first)</span></h2>
-    <div class="tablewrap"><table class="data"><thead><tr><th>Topic</th><th>Qs</th><th>Right</th><th>Wrong</th><th>Skipped</th><th>Accuracy</th></tr></thead>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Topic breakdown"><table class="data"><thead><tr><th>Topic</th><th>Qs</th><th>Right</th><th>Wrong</th><th>Skipped</th><th>Accuracy</th></tr></thead>
     <tbody>${topicRows.map((r) => `<tr><td>${esc(r.name)}</td><td>${r.n}</td><td>${r.right}</td><td>${r.wrong}</td><td>${r.n - r.attempted}</td>
       <td><span class="bar-mini"><i style="width:${r.acc < 0 ? 0 : Math.round(r.acc * 100)}%"></i></span> ${r.acc < 0 ? '–' : Math.round(r.acc * 100) + '%'}</td></tr>`).join('')}</tbody></table></div>
     <h2>Review every question</h2>

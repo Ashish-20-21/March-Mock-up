@@ -25,7 +25,7 @@ export function blocks(list = []) {
       case 'ul': return `<ul>${b.items.map((t) => `<li>${inline(t)}</li>`).join('')}</ul>`;
       case 'ol': return `<ol class="labelled">${b.items.map((it) =>
         `<li><span class="lbl">${esc(it.label)}.</span> <span>${inline(it.text)}</span></li>`).join('')}</ol>`;
-      case 'table': return `<div class="tablewrap"><table>` +
+      case 'table': return `<div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table>` +
         (b.header ? `<thead><tr>${b.header.map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead>` : '') +
         `<tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
       case 'figure': return figure(b.src, b.w, b.h, b.alt || 'Figure');

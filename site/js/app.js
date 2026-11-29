@@ -145,7 +145,7 @@ async function dataView(el) {
     ${source === 'imported' ? '<p><button class="btn danger" data-act="delete">Delete imported data</button> <span class="small muted">Your progress is kept.</span></p>' : ''}
   </section>
   <section class="card warn">
-    <h3>Keep your files safe</h3>
+    <h2>Keep your files safe</h2>
     <p>The browser can clear this storage (low space, clearing site data, private mode). Keep <b>data-bundle.zip</b> in your own cloud drive so you can re-import it, and use <b>Download my scores</b> now and then to back up your progress.</p>
     <p class="small">The study material is the publisher's. Don't upload the bundle anywhere public.</p>
   </section>
@@ -268,7 +268,7 @@ async function progressView(el) {
   if (!data.status().manifest) { el.innerHTML = html + needData(); return; }
   for (const e of PRELIMS.filter(data.has)) {
     const ex = await data.exam(e);
-    html += `<h2>${EXAM_NAMES[e]}</h2><div class="tablewrap"><table class="data"><thead><tr><th>Topic</th><th>Attempted</th><th>Right</th><th>Wrong</th><th>Accuracy</th></tr></thead><tbody>`;
+    html += `<h2>${EXAM_NAMES[e]}</h2><div class="tablewrap" tabindex="0" role="region" aria-label="${EXAM_NAMES[e]} accuracy by topic"><table class="data"><thead><tr><th>Topic</th><th>Attempted</th><th>Right</th><th>Wrong</th><th>Accuracy</th></tr></thead><tbody>`;
     for (const t of ex.topics) {
       const s = progress.summary(ex.questions.filter((q) => q._scorable && q.topic === t.slug).map((q) => q.id));
       html += `<tr><td><a href="#/practice?exam=${e}&topic=${t.slug}">${esc(t.name)}</a></td><td>${s.attempted} / ${s.total}</td><td>${s.right}</td>
@@ -279,7 +279,7 @@ async function progressView(el) {
   }
   if (data.has('mains')) {
     const m = await data.exam('mains');
-    html += `<h2>Mains</h2><div class="tablewrap"><table class="data"><thead><tr><th>Paper</th><th>Questions</th><th>Revised</th><th>Bookmarked</th></tr></thead><tbody>
+    html += `<h2>Mains</h2><div class="tablewrap" tabindex="0" role="region" aria-label="Mains revision by paper"><table class="data"><thead><tr><th>Paper</th><th>Questions</th><th>Revised</th><th>Bookmarked</th></tr></thead><tbody>
       ${['GS1', 'GS2', 'GS3', 'GS4'].map((pp) => {
         const its = m.items.filter((i) => i.paper === pp);
         const rv = its.filter((i) => progress.qstate(i.id).revised).length;
@@ -288,7 +288,7 @@ async function progressView(el) {
       }).join('')}</tbody></table></div>`;
   }
   const ts = progress.tests();
-  html += `<h2>Tests</h2>${ts.length ? `<div class="tablewrap"><table class="data"><thead><tr><th>Date</th><th>Type</th><th>Score</th><th>Accuracy</th><th>Time</th></tr></thead><tbody>
+  html += `<h2>Tests</h2>${ts.length ? `<div class="tablewrap" tabindex="0" role="region" aria-label="Test history"><table class="data"><thead><tr><th>Date</th><th>Type</th><th>Score</th><th>Accuracy</th><th>Time</th></tr></thead><tbody>
     ${ts.map((t) => `<tr><td><a href="#/result?id=${t.id}">${esc(fmtDate(t.at))}</a></td><td>${esc(t.type)} · ${esc(t.pool.map((x) => SHORT[x]).join('+'))}</td>
       <td>${t.right} / ${t.n}</td><td>${pct(t.right, t.attempted)}%</td><td>${fmtDuration(t.elapsedMs)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No tests yet.</p>'}
     <p class="small muted">Day streak: ${progress.streak()} · last activity ${progress.lastActivity() ? esc(fmtDate(progress.lastActivity())) : 'none'}</p>

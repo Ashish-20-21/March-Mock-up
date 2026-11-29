@@ -89,7 +89,7 @@ export function questionHTML(q, ex, o) {
       ${q.question_image ? `<details class="alt"><summary>View the question as printed</summary>${image(q.question_image, 'Question as printed in the book')}</details>` : ''}
       <ol class="opts" aria-label="Options">${opts}</ol>
       ${o.mode === 'practice' && !o.revealed ? `<p class="row"><button type="button" class="btn ghost small" data-act="reveal">Show answer (e)</button></p>` : ''}
-      ${showExpl ? `<section class="expl" aria-live="polite">${verdict(q, o)}<h3 class="eh">Explanation</h3>${explanationHTML(q)}</section>` : ''}
+      ${showExpl ? `<section class="expl" aria-live="polite">${verdict(q, o)}<h2 class="eh">Explanation</h2>${explanationHTML(q)}</section>` : ''}
       <details class="note"${st.note ? ' open' : ''}><summary>My note${st.note ? ' ✎' : ''}</summary>
         <textarea data-note rows="3" placeholder="Write a note for this question">${esc(st.note || '')}</textarea></details>
       <p class="src muted small">${esc(EXAM_NAMES[q.exam])} book p.${q.source.q_page}${q.source.e_page ? `, solution p.${q.source.e_page}` : ''} · ${esc(q.id)}</p>

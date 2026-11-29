@@ -23,6 +23,7 @@ export async function init() {
     const blob = await db.get('files', 'manifest.json');
     if (blob) { manifest = JSON.parse(await blob.text()); source = 'imported'; return; }
   }
+  if (location.hostname.endsWith('github.io')) return;   // the published site never has a data/ folder
   try {
     const r = await fetch('data/manifest.json', { cache: 'no-cache' });
     if (r.ok) { manifest = await r.json(); source = 'local'; }

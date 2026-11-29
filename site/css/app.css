@@ -173,7 +173,7 @@ ol.labelled .lbl { font-weight: 600; min-width: 1.8em; }
 .opt.bad { border-color: var(--bad); background: var(--bad-soft); }
 .opt.bad .L { background: var(--bad); color: var(--surface); }
 .expl { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: .75rem; }
-.eh { font-size: .95rem; color: var(--muted); margin-top: .75rem; }
+.eh { font-size: .95rem; color: var(--muted); margin: .75rem 0 .3rem; }
 .expl p, .expl li { line-height: 1.55; }
 .verdict { font-weight: 700; padding: .5rem .75rem; border-radius: 8px; margin: 0; }
 .verdict.good { background: var(--good-soft); color: var(--good); }
@@ -265,7 +265,7 @@ details.rv > summary { display: flex; gap: .5rem; align-items: center; padding: 
   .nav a { padding: .35rem .4rem; }
   .brand { font-size: .95rem; }
   .qnav .btn { padding: .45rem .5rem; }
-  .bar.testbar h1 { display: none; }
+  .bar.testbar h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }   /* hidden but still read aloud */
   .bar.testbar .btn { padding: .25rem .5rem; }
 }
 
