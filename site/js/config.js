@@ -18,6 +18,9 @@ export const TEST_DEFAULTS = {
   pool: 'gs1',              // preselected pool (falls back to whatever is imported)
 };
 
+// Prelims date shown as a countdown on the home screen (year, month 1-12, day).
+export const EXAM_DATE = { year: 2027, month: 5, day: 23, label: 'Exam day' };
+
 export const EXAM_NAMES = { gs1: 'GS Paper I', csat: 'CSAT (Paper II)', mains: 'Mains' };
 export const PRELIMS = ['gs1', 'csat'];
 export const SCHEMA_VERSION = 1;

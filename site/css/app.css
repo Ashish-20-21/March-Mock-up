@@ -96,6 +96,8 @@ a.card:hover { border-color: var(--accent); }
 .card.off { opacity: .75; }
 .card.hero { text-align: center; padding: 2rem 1rem; }
 .card.banner { background: var(--mark-soft); border-color: var(--mark); color: var(--text); }
+.card.countdown { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+.card.countdown b { font-size: 1.25rem; }
 .card.warn { background: var(--mark-soft); border-color: var(--mark); }
 .grid2 { display: grid; gap: .75rem; }
 .grid2 .card { margin: 0; }

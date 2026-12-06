@@ -5,7 +5,7 @@ import * as progress from './progress.js';
 import { practiceView, testSetupView, testRunView, resultView } from './quiz.js';
 import { mainsListView, mainsItemView } from './mains.js';
 import { $, $$, esc, pct, fmtDate, fmtDuration, download, toast, confirmBox } from './ui.js';
-import { EXAM_NAMES, PRELIMS } from './config.js';
+import { EXAM_NAMES, PRELIMS, EXAM_DATE } from './config.js';
 
 const main = $('#main');
 let cleanup = null;
@@ -66,10 +66,22 @@ function needData() {
 
 // ---------------------------------------------------------------- home
 
+// Whole calendar days from today to the exam date (local time, so no off-by-one near midnight).
+function countdownCard() {
+  const d = EXAM_DATE, now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const target = new Date(d.year, d.month - 1, d.day);
+  const days = Math.round((target - today) / 86400000);
+  const nice = target.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  const big = days > 1 ? `${days} days to go` : days === 1 ? 'Tomorrow!' : days === 0 ? 'Today is the day' : `${-days} days since`;
+  const weeks = days > 14 ? ` · about ${Math.round(days / 7)} weeks` : '';
+  return `<section class="card countdown" aria-label="Exam countdown"><b>${big}</b><span class="small muted">${esc(d.label)}: ${esc(nice)}${weeks}</span></section>`;
+}
+
 async function homeView(el) {
   const { manifest } = data.status();
   const active = await progress.getActive();
-  let html = `<h1 class="title">UPSC Practice</h1>`;
+  let html = `<h1 class="title">UPSC Practice</h1>${countdownCard()}`;
   if (!manifest) { el.innerHTML = html + needData(); return; }
   if (active) {
     html += `<a class="card banner" href="#/test">Unfinished test: ${Object.keys(active.answers).length} of ${active.qids.length} answered. <b>Resume →</b></a>`;
