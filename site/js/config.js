@@ -18,8 +18,9 @@ export const TEST_DEFAULTS = {
   pool: 'gs1',              // preselected pool (falls back to whatever is imported)
 };
 
-// Prelims date shown as a countdown on the home screen (year, month 1-12, day).
-export const EXAM_DATE = { year: 2027, month: 5, day: 23, label: 'Exam day' };
+// Exam date and start time shown as a countdown on the home screen.
+// `at` is the start time in Indian Standard Time (+05:30), so the count is right on any device clock zone.
+export const EXAM_DATE = { at: '2027-05-23T09:30:00+05:30', label: 'Prelims' };
 
 export const EXAM_NAMES = { gs1: 'GS Paper I', csat: 'CSAT (Paper II)', mains: 'Mains' };
 export const PRELIMS = ['gs1', 'csat'];

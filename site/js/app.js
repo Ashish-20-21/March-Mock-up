@@ -66,23 +66,33 @@ function needData() {
 
 // ---------------------------------------------------------------- home
 
-// Whole calendar days from today to the exam date (local time, so no off-by-one near midnight).
+// Countdown to the exam start. Uses the absolute exam time, so it is right in any time zone.
+let countdownTimer = null;
+function countdownText() {
+  const ms = new Date(EXAM_DATE.at) - Date.now();
+  if (ms <= 0) return 'Exam time has begun';
+  const mins = Math.floor(ms / 60000);
+  const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+  return `${d} day${d === 1 ? '' : 's'} ${h} hr ${m} min to go`;
+}
 function countdownCard() {
-  const d = EXAM_DATE, now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const target = new Date(d.year, d.month - 1, d.day);
-  const days = Math.round((target - today) / 86400000);
-  const nice = target.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
-  const big = days > 1 ? `${days} days to go` : days === 1 ? 'Tomorrow!' : days === 0 ? 'Today is the day' : `${-days} days since`;
-  const weeks = days > 14 ? ` · about ${Math.round(days / 7)} weeks` : '';
-  return `<section class="card countdown" aria-label="Exam countdown"><b>${big}</b><span class="small muted">${esc(d.label)}: ${esc(nice)}${weeks}</span></section>`;
+  const when = new Date(EXAM_DATE.at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return `<section class="card countdown" aria-label="Exam countdown"><b id="cd-text">${countdownText()}</b><span class="small muted">${esc(EXAM_DATE.label)}: ${esc(when)} IST</span></section>`;
+}
+function startCountdown() {
+  clearInterval(countdownTimer);
+  countdownTimer = setInterval(() => {
+    const el = document.getElementById('cd-text');
+    if (!el) return clearInterval(countdownTimer);   // left the home screen
+    el.textContent = countdownText();
+  }, 30000);
 }
 
 async function homeView(el) {
   const { manifest } = data.status();
   const active = await progress.getActive();
   let html = `<h1 class="title">UPSC Practice</h1>${countdownCard()}`;
-  if (!manifest) { el.innerHTML = html + needData(); return; }
+  if (!manifest) { el.innerHTML = html + needData(); startCountdown(); return; }
   if (active) {
     html += `<a class="card banner" href="#/test">Unfinished test: ${Object.keys(active.answers).length} of ${active.qids.length} answered. <b>Resume →</b></a>`;
   }
@@ -121,6 +131,7 @@ async function homeView(el) {
     ${progressButtons()}
     ${dataStatus()}`;
   el.innerHTML = html;
+  startCountdown();
 }
 
 async function mainsCard() {
